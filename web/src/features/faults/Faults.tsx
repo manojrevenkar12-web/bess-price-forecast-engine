@@ -4,6 +4,7 @@ import styles from "./Faults.module.css";
 
 const NAMES: Record<string, string> = {
   alert_only: "Alert only: log it, trade the engine anyway",
+  targeted: "Drop the feed only when the day's shape is wrong",
   degrade: "Drop the failed feed: LEAR trained without it",
   naive_fallback: "Fall back to the naive forecast",
   stand_aside: "Stand aside for the day",
@@ -48,6 +49,7 @@ export function Faults({ report }: { report: Report }) {
             <th className="n">Days</th>
             <th className="n">Caught</th>
             <th className="n">Lost, alert only</th>
+            <th className="n">Lost, targeted</th>
             <th className="n">Lost, drop feed</th>
             <th className="n">Lost, naive</th>
             <th className="n">Lost, stand aside</th>
@@ -60,6 +62,7 @@ export function Faults({ report }: { report: Report }) {
               <td className="n">{k.days}</td>
               <td className="n">{k.caught}</td>
               <td className="n">{eur(k.lost_alert_only as number)}</td>
+              <td className="n">{eur(k.lost_targeted as number)}</td>
               <td className="n">{eur(k.lost_degrade as number)}</td>
               <td className="n">{eur(k.lost_naive_fallback as number)}</td>
               <td className="n">{eur(k.lost_stand_aside as number)}</td>

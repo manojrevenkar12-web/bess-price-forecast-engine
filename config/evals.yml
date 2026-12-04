@@ -1,8 +1,57 @@
-# PROVISIONAL: replaced with the pre-registered contract after the dev run on SMARD data, before the held-out run.
+# Eval contract, written after the dev run (reports/dev.json) and before the held-out run. Thresholds leave room under
+# the dev values; a check that fails on held-out is reported as failed, not moved.
 checks:
   - id: engine-beats-naive
     owner: forecasting
     claim: the engine earns more than trading on the naive forecast (95% interval above zero)
     metric: engine.vs_naive_median.lo
+    op: gt
+    value: 0
+  - id: engine-capture
+    owner: trading
+    claim: the engine captures at least 85% of perfect-foresight day-ahead revenue (dev 93%)
+    metric: engine.heldout.capture
+    op: ge
+    value: 0.85
+  - id: engine-error
+    owner: forecasting
+    claim: the engine's error is at most 60% of naive's (dev 46%)
+    metric: designs.ensemble.forecast.rmae_vs_naive
+    op: le
+    value: 0.6
+  - id: bands-hold
+    owner: forecasting
+    claim: the recalibrated 80% band holds at least 72% of quarter-hours (dev 76%)
+    metric: designs.gbm_cal.forecast.coverage_80
+    op: ge
+    value: 0.72
+  - id: recalibration-helps-bands
+    owner: forecasting
+    claim: rolling recalibration widens LightGBM's bands to hold more prices than the raw quantiles
+    metric: designs.gbm_cal.forecast.coverage_80
+    op: gt
+    compare: designs.gbm.forecast.coverage_80
+  - id: drift-costs-the-frozen-model
+    owner: monitoring
+    claim: the model trained once on 2023 has a higher error than the same model refitted
+    metric: designs.gbm_static.forecast.mae
+    op: gt
+    compare: designs.gbm_cal.forecast.mae
+  - id: gate-detects
+    owner: data quality
+    claim: the gate catches at least 90% of injected input faults
+    metric: faults.detected_share
+    op: ge
+    value: 0.9
+  - id: gate-false-alarms
+    owner: data quality
+    claim: the gate flags at most 3% of clean days
+    metric: faults.false_alarm_share
+    op: le
+    value: 0.03
+  - id: gate-policy-pays
+    owner: data quality
+    claim: the gate policy chosen on dev loses less than alerting only
+    metric: faults.policies.targeted.saved_vs_alert_only
     op: gt
     value: 0

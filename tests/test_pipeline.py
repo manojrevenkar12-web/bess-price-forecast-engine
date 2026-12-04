@@ -77,6 +77,17 @@ def test_alert_only_logs_but_keeps_the_engine(tmp_path, frame):
     sink.close()
 
 
+def test_targeted_policy_degrades_only_on_shape_faults(tmp_path, frame):
+    d = pd.Timestamp("2024-03-05")
+    for kind, model in (("zero_block_solar", "lear-no-fundamentals"), ("unit_error_wind", "lear")):
+        store = LocalStore(tmp_path / kind)
+        write_parquet(store, "curated/grid.parquet", faults.corrupt(frame, {d: kind}, 15))
+        sink = Sink(str(tmp_path / f"t-{kind}.sqlite"))
+        r = run_day(store, sink, "2024-03-05", {"design": "lear", "strategy": "median", "gate_policy": "targeted"})
+        assert r["findings"] and r["model"] == model
+        sink.close()
+
+
 def test_degraded_lear_ignores_the_dropped_inputs(frame):
     from bpfe.forecast import features as F
     from bpfe.forecast.models import Lear

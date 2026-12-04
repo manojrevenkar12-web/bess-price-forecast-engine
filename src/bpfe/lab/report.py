@@ -66,15 +66,16 @@ def table_designs(r: dict) -> str:
 
 
 def table_faults(f: dict) -> str:
-    names = {"alert_only": "Alert only (trade the engine anyway)", "degrade": "Drop the failed feed (degraded LEAR)",
+    names = {"alert_only": "Alert only (trade the engine anyway)", "targeted": "Drop the feed only for shape faults (zeros, time shift)",
+             "degrade": "Drop the failed feed (degraded LEAR)",
              "naive_fallback": "Naive fallback", "stand_aside": "Stand aside"}
     out = ["| Gate policy | Lost on fault days | Lost on false alarms | Saved vs alert only |", "|---|---:|---:|---:|"]
     for p in POLICIES:
         x = f["policies"][p]
         out.append(f"| {names[p]} | {eur(x['lost_on_fault_days'])} | {eur(x['lost_on_false_alarms'])} | {eur(x['saved_vs_alert_only'])} |")
-    out += ["", "| Injected fault | Days | Caught | Lost, alert only | Lost, drop feed | Lost, stand aside |", "|---|---:|---:|---:|---:|---:|"]
+    out += ["", "| Injected fault | Days | Caught | Lost, alert only | Lost, targeted | Lost, drop feed | Lost, stand aside |", "|---|---:|---:|---:|---:|---:|---:|"]
     for k, x in f["by_kind"].items():
-        out.append(f"| {k.replace('_', ' ')} | {x['days']} | {x['caught']} | {eur(x['lost_alert_only'])} | {eur(x['lost_degrade'])} | {eur(x['lost_stand_aside'])} |")
+        out.append(f"| {k.replace('_', ' ')} | {x['days']} | {x['caught']} | {eur(x['lost_alert_only'])} | {eur(x['lost_targeted'])} | {eur(x['lost_degrade'])} | {eur(x['lost_stand_aside'])} |")
     return "\n".join(out)
 
 

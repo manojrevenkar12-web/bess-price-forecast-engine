@@ -6,6 +6,9 @@ data/*
 !data/curated/
 data/curated/*
 !data/curated/grid.parquet
+!data/raw/
+data/raw/*
+!data/raw/smard_api/
 web/node_modules/
 web/dist/
 *.sqlite

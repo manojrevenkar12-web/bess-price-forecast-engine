@@ -95,7 +95,7 @@ def run_day(store, sink: Sink, delivery: str, chosen: dict | None = None) -> dic
     policy = chosen.get("gate_policy", "alert_only")
     stand = bool(findings) and policy == "stand_aside"
     design = chosen["design"]
-    if findings and policy == "degrade":
+    if findings and (policy == "degrade" or (policy == "targeted" and quality.shape_fault(findings, q))):
         design = "lear-no-" + "-".join(drop)
     elif findings and policy == "naive_fallback":
         design = "naive"

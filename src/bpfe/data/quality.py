@@ -97,6 +97,11 @@ def drops(findings: list[Finding]) -> tuple[str, ...]:
     return tuple(sorted(out))
 
 
+def shape_fault(findings: list[Finding], q: dict) -> bool:
+    """A finding that changes the shape of the day (where the cheap and dear hours fall), not only its level."""
+    return any(f.check in q.get("shape_checks", []) for f in findings)
+
+
 def _utc_minutes(rows: pd.DataFrame) -> np.ndarray:
     idx = rows.index
     return (idx.hour * 60 + idx.minute).to_numpy(dtype=float)

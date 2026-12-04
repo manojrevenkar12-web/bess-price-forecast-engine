@@ -1,0 +1,131 @@
+{
+ "source": "Bundesnetzagentur | SMARD.de, CC BY 4.0",
+ "files": [
+  {
+   "file": "data/raw/smard_api/smard_quarterhour.csv.gz",
+   "kind": "chart_data_export",
+   "minutes": 15,
+   "rows": 137760
+  }
+ ],
+ "steps": 137760,
+ "from": "2023-01-01",
+ "to": "2026-12-05",
+ "complete_days": 1434,
+ "checks": [
+  {
+   "check": "day length",
+   "series": "all",
+   "count": 0,
+   "detail": "days with a step count other than 92/96/100",
+   "examples": []
+  },
+  {
+   "check": "missing",
+   "series": "price",
+   "count": 96,
+   "detail": "grid steps without a value",
+   "examples": [
+    "2026-11-21"
+   ]
+  },
+  {
+   "check": "auction limits",
+   "series": "price",
+   "count": 0,
+   "detail": "outside [-500, 4000] EUR/MWh",
+   "examples": []
+  },
+  {
+   "check": "negative prices",
+   "series": "price",
+   "count": 7191,
+   "detail": "steps below zero (real, not an error)",
+   "examples": []
+  },
+  {
+   "check": "missing",
+   "series": "load_fc",
+   "count": 0,
+   "detail": "grid steps without a value",
+   "examples": []
+  },
+  {
+   "check": "flat line",
+   "series": "load_fc",
+   "count": 0,
+   "detail": "non-zero value unchanged for 4+ hours",
+   "examples": []
+  },
+  {
+   "check": "negative",
+   "series": "load_fc",
+   "count": 0,
+   "detail": "negative MW",
+   "examples": []
+  },
+  {
+   "check": "missing",
+   "series": "wind_on_fc",
+   "count": 0,
+   "detail": "grid steps without a value",
+   "examples": []
+  },
+  {
+   "check": "flat line",
+   "series": "wind_on_fc",
+   "count": 0,
+   "detail": "non-zero value unchanged for 4+ hours",
+   "examples": []
+  },
+  {
+   "check": "negative",
+   "series": "wind_on_fc",
+   "count": 0,
+   "detail": "negative MW",
+   "examples": []
+  },
+  {
+   "check": "missing",
+   "series": "wind_off_fc",
+   "count": 0,
+   "detail": "grid steps without a value",
+   "examples": []
+  },
+  {
+   "check": "flat line",
+   "series": "wind_off_fc",
+   "count": 0,
+   "detail": "non-zero value unchanged for 4+ hours",
+   "examples": []
+  },
+  {
+   "check": "negative",
+   "series": "wind_off_fc",
+   "count": 0,
+   "detail": "negative MW",
+   "examples": []
+  },
+  {
+   "check": "missing",
+   "series": "solar_fc",
+   "count": 0,
+   "detail": "grid steps without a value",
+   "examples": []
+  },
+  {
+   "check": "flat line",
+   "series": "solar_fc",
+   "count": 0,
+   "detail": "non-zero value unchanged for 4+ hours",
+   "examples": []
+  },
+  {
+   "check": "negative",
+   "series": "solar_fc",
+   "count": 0,
+   "detail": "negative MW",
+   "examples": []
+  }
+ ]
+}

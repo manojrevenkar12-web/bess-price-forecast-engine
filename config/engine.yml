@@ -10,7 +10,8 @@ market:
 
 data:
   source: smard                 # smard | simulated
-  raw_dir: data/raw/smard       # where the SMARD CSV exports go (not committed)
+  api_export: data/raw/smard_api/smard_quarterhour.csv.gz   # scripts/fetch_smard.py output (committed, CC BY 4.0)
+  raw_dir: data/raw/smard       # alternative: SMARD Downloadcenter CSV exports
   curated: data/curated/grid.parquet
   first_day: "2023-01-01"
 
@@ -57,6 +58,7 @@ quality:
   zero_block_steps: 8           # zeros for 2 hours where history says otherwise
   solar_centroid_shift_minutes: 35  # the solar-weighted mean time (UTC) moved this far from its 30-day median
   min_history_days: 30
+  shape_checks: [zero_block, time_shift]   # the 'targeted' policy degrades only on these: faults that move the day's shape, not its level
 
 faults:
   share_of_days: 0.15

@@ -220,13 +220,14 @@ def gate_scan(frame: pd.DataFrame, days: pd.DatetimeIndex) -> dict:
     return {"days": int(len(days)), "flagged_days": len({f["date"] for f in found}), "findings": found[:50]}
 
 
-POLICIES = ["alert_only", "degrade", "naive_fallback", "stand_aside"]
+POLICIES = ["alert_only", "targeted", "degrade", "naive_fallback", "stand_aside"]
 
 
 def fault_study(frame: pd.DataFrame, chosen: dict, clean_d: dict, ctx: dict) -> dict:
     """Corrupt the inputs of a share of the period's days, then compare what each gate policy earns:
     ``alert_only`` logs the findings and trades the engine on the corrupted inputs anyway; ``degrade`` forecasts
-    flagged days with a LEAR trained without the failed feed; ``naive_fallback`` uses the naive forecast;
+    flagged days with a LEAR trained without the failed feed; ``targeted`` degrades only when a shape check failed
+    (``quality.shape_checks``) and otherwise alerts; ``naive_fallback`` uses the naive forecast;
     ``stand_aside`` does not trade flagged days. Every policy also pays for its false alarms on clean days."""
     cfg = settings()
     m, q = cfg["market"], cfg["quality"]
@@ -253,6 +254,9 @@ def fault_study(frame: pd.DataFrame, chosen: dict, clean_d: dict, ctx: dict) -> 
     results = {"alert_only": trade(eng_bad, strat, bat, grid, hedge)["net"]}
     parts = [eng_bad[~eng_bad["date"].isin(flagged)]] + [pick(degraded[quality.drops(findings[d])], [d]) for d in flagged]
     results["degrade"] = trade(pd.concat(parts).sort_index(), strat, bat, grid, hedge)["net"]
+    shaped = {d for d in flagged if quality.shape_fault(findings[d], q)}
+    parts = [eng_bad[~eng_bad["date"].isin(shaped)]] + [pick(degraded[quality.drops(findings[d])], [d]) for d in shaped]
+    results["targeted"] = trade(pd.concat(parts).sort_index(), strat, bat, grid, hedge)["net"]
     naive = pick(bad_d["naive"], flagged)
     results["naive_fallback"] = trade(pd.concat([eng_bad[~eng_bad["date"].isin(flagged)], naive]).sort_index(), strat, bat, grid, hedge)["net"]
     results["stand_aside"] = trade(eng_bad, strat, bat, grid, hedge, stand_aside=flagged)["net"]

@@ -17,20 +17,25 @@ def _frame() -> pd.DataFrame:
 
 
 def cmd_ingest(a) -> None:
-    from bpfe.data import grid, quality, smard
+    from bpfe.data import grid, quality, smard, smard_api
     cfg = settings()
-    raw = a.raw or str(data_path(cfg["data"]["raw_dir"]))
-    files = smard.read_dir(raw)
-    for f in files:
-        print(f"{f.path}: {f.kind}, {f.resolution_minutes} min, {len(f.series)} rows, "
-              f"{f.series.index.min().date()} .. {f.series.index.max().date()}, columns {list(f.series.columns)}")
-    frame = grid.build(files, cfg["market"]["grid_minutes"], cfg["data"]["first_day"])
+    api = a.api or (None if a.raw else str(data_path(cfg["data"]["api_export"])))
+    if api:
+        frame = smard_api.read(api, cfg["market"]["grid_minutes"], cfg["data"]["first_day"])
+        files = [smard.SmardFile(api, "chart_data_export", cfg["market"]["grid_minutes"], frame)]
+        print(f"{api}: {len(frame)} steps; hourly-product check {smard_api.check_products(frame)}")
+    else:
+        files = smard.read_dir(a.raw)
+        for f in files:
+            print(f"{f.path}: {f.kind}, {f.resolution_minutes} min, {len(f.series)} rows, "
+                  f"{f.series.index.min().date()} .. {f.series.index.max().date()}, columns {list(f.series.columns)}")
+        frame = grid.build(files, cfg["market"]["grid_minutes"], cfg["data"]["first_day"])
     out = data_path(cfg["data"]["curated"])
     out.parent.mkdir(parents=True, exist_ok=True)
     frame.to_parquet(out)
     m = cfg["market"]
-    audit = {"source": "SMARD.de (Bundesnetzagentur), CC BY 4.0", "files": [{"file": f.path, "kind": f.kind, "minutes": f.resolution_minutes,
-             "rows": len(f.series)} for f in files], "steps": len(frame), "from": str(frame["date"].min().date()),
+    audit = {"source": "Bundesnetzagentur | SMARD.de, CC BY 4.0", "files": [{"file": str(f.path).replace(str(data_path("")), "data"), "kind": f.kind,
+             "minutes": f.resolution_minutes, "rows": len(f.series)} for f in files], "steps": len(frame), "from": str(frame["date"].min().date()),
              "to": str(frame["date"].max().date()), "complete_days": int(len(grid.complete_days(frame))),
              "checks": quality.audit(frame, m["grid_minutes"], m["price_floor"], m["price_cap"])}
     REPORTS.mkdir(exist_ok=True)
@@ -106,8 +111,9 @@ def cmd_stage(a) -> None:
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="bpfe", description="battery price forecast engine")
     sub = p.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("ingest", help="SMARD CSV exports -> curated grid + data audit")
-    s.add_argument("--raw")
+    s = sub.add_parser("ingest", help="SMARD chart-data export (default) or Downloadcenter CSVs -> curated grid + data audit")
+    s.add_argument("--api", help="gzip CSV from scripts/fetch_smard.py")
+    s.add_argument("--raw", help="folder of SMARD Downloadcenter CSV exports")
     s.set_defaults(fn=cmd_ingest)
     s = sub.add_parser("simulate", help="simulated market for tests and CI")
     s.add_argument("--start", default="2023-01-01")

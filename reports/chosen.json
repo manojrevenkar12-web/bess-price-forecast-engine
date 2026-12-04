@@ -1,0 +1,9 @@
+{
+ "design": "ensemble",
+ "strategy": "median",
+ "dev_per_mw_year": 59333.18706581425,
+ "rule": "highest dev net revenue per MW, ablations excluded",
+ "gate_policy": "targeted",
+ "gate_rule": "policy that lost least on dev fault days and false alarms; alert_only on a tie",
+ "chosen_at": "2026-12-04T18:20:53+00:00"
+}
