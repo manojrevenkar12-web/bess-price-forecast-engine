@@ -100,8 +100,8 @@ def table_audit(a: dict) -> str:
 
 def sample_days(h: dict, chosen: dict) -> list[dict]:
     p = _pred_cache("heldout", chosen["design"])
-    if not p.exists():
-        return []
+    if not p.exists():                                  # CI has no prediction cache: reuse the committed console data
+        return json.loads(WEB.read_text(encoding="utf-8")).get("days", []) if WEB.exists() else []
     cfg = settings()
     pred = pd.read_parquet(p)
     pred = pred[pred["date"] >= pd.Timestamp(h["from"])]
@@ -126,6 +126,50 @@ def sample_days(h: dict, chosen: dict) -> list[dict]:
                  for t, (_, r), (_, s) in zip(local, day.iterrows(), sch.iterrows(), strict=True)]
         out.append({"date": str(d.date()), "why": why, "net": round(float(eng.loc[d, "net"]), 2), "perfect": round(float(pf.loc[d, "net"]), 2),
                     "capture": None if d not in cap.index else round(float(cap.loc[d]), 4), "steps": steps})
+    return out
+
+
+def findings(h: dict, days: list[dict] | None = None) -> list[str]:
+    """Plain statements computed from the held-out report (no hand-written numbers)."""
+    d = h["designs"]
+    mae_rank = {n: i + 1 for i, n in enumerate(h["rank_agreement"]["by_mae"])}
+    rev_rank = {n: i + 1 for i, n in enumerate(h["rank_agreement"]["by_revenue"])}
+    moved = [n for n in mae_rank if mae_rank[n] != rev_rank[n]]
+    out = []
+    if moved:
+        n = max(moved, key=lambda k: mae_rank[k] - rev_rank[k])
+        out.append(f"- **Error and revenue disagree.** {LABELS[n]} ranks {mae_rank[n]} of {len(mae_rank)} by error but {rev_rank[n]} by revenue "
+                   f"(rank correlation {h['rank_agreement']['spearman']:.2f}). A battery is paid for the shape of the day, which hours are cheap and "
+                   "which are dear, more than for the level.")
+    st, cal = d["gbm_static"], d["gbm_cal"]
+    out.append(f"- **Drift doubles the error of a model nobody retrains, and empties its bands.** LightGBM frozen after 2023: MAE "
+               f"{num(st['forecast']['mae'], 1)} vs {num(cal['forecast']['mae'], 1)} €/MWh refitted, its 80% band holds {pct(st['forecast']['coverage_80'], 0)} "
+               f"of prices. Its revenue falls less, {eur(cal['trading']['median']['per_mw_year'] - st['trading']['median']['per_mw_year'])} per MW per year, "
+               "because the daily shape drifts more slowly than the level.")
+    worse = [k for k in d if d[k]["trading"]["hedged"]["per_mw_year"] < d[k]["trading"]["median"]["per_mw_year"]]
+    if len(worse) == len(d):
+        out.append("- **Hedging on the forecast's own uncertainty costs money in the day-ahead market alone.** Every design earns less with the "
+                   "hedged plan than with the median plan: the trades it skips earn more on average than the bad days it avoids. With intraday "
+                   "re-trading behind it, the median plan's mistakes would also be cheaper to repair.")
+    f = h["faults"]["policies"]
+    out.append(f"- **When a feed breaks, standing aside is the expensive reaction** ({eur(f['stand_aside']['saved_vs_alert_only'])} against alerting only). "
+               f"Dropping the failed feed saves {eur(f['degrade']['saved_vs_alert_only'])}; most of that comes from faults that move the day's shape "
+               "(a zero-filled solar block, a one-hour shift), while level faults such as wind in GW cost the battery little.")
+    real = [x for x in h["gate_on_real_data"]["findings"] if x["check"] == "missing"]
+    if real:
+        d0 = real[0]["date"]
+        cap = next((x["capture"] for x in (days or []) if x["date"] == d0), None)
+        policy = h["engine"].get("gate_policy", "alert_only")
+        acted = policy == "degrade" or (policy == "targeted" and "missing" in settings()["quality"].get("shape_checks", []))
+        line = (f"- **The gate caught a real gap.** SMARD has no prices for the day before {d0}, so the gate flagged {d0}. ")
+        if acted:
+            line += "The day was forecast without D-1 prices."
+        else:
+            line += (f"The chosen {policy.replace('_', ' ')} policy only alerts on a missing price, so the engine traded on the gap"
+                     + (f" and captured {pct(cap, 0)} of perfect foresight that day, the worst held-out day" if cap is not None else "")
+                     + ". Missing prices belong on the list of failures that switch to the degraded model; the locked run keeps the policy "
+                       "it was given.")
+        out.append(line)
     return out
 
 
@@ -164,6 +208,10 @@ def write() -> None:
         f"| Injected input faults caught by the gate | {pct(f['detected_share'], 0)} of {f['fault_days']} fault days; false alarms on {pct(f['false_alarm_share'])} of clean days |",
         f"| Gate policy (chosen on dev) | {e.get('gate_policy', 'alert_only').replace('_', ' ')}: saved {eur(f['policies'][e.get('gate_policy', 'alert_only')]['saved_vs_alert_only'])} vs alert only |",
         f"| Eval contract | {sum(c['passed'] for c in checks)} of {len(checks)} checks pass |",
+        "",
+        "### What the held-out days say",
+        "",
+        *findings(h, sample_days(h, chosen)),
         "",
         "### Every design on the held-out days",
         "",

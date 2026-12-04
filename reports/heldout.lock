@@ -1,0 +1,26 @@
+{
+  "locked_at": "2026-12-04T18:24:22+00:00",
+  "report": "72df975875f164f10a3aa2fdc62c165616e38449bd7829697c08c92b9c87f99a",
+  "data": "805de25b722363de612d43d081d5943d58da9f4a38881be02ed82980e405196f",
+  "decision_files": {
+    "config/engine.yml": "30cae6ccd1352e6981a34044279fb2f51c2b76f028fca36f6eb9f2b7ceb8836a",
+    "reports/chosen.json": "bcbe238ab95f23fc11803d0f125dc0983754b13c94691b9683134cd93242d0ea",
+    "src/bpfe/data/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/bpfe/data/grid.py": "69861fea40527e739661c15f7cbcbc717249f274868535f4c3c8022b0f546971",
+    "src/bpfe/data/quality.py": "34f6902b71a87e3f633d435dd15db360b08649f0260e42fdf6366811546eb326",
+    "src/bpfe/data/simulate.py": "2ba72a202702eee4dd8068d6ff6363fd0866b1edce07932793a0a9815eb75f71",
+    "src/bpfe/data/smard.py": "fa46e7f9fb3229e39d43a2c9df121956df6f545a7de1a1a466afad2bf3e19f7e",
+    "src/bpfe/data/smard_api.py": "1e100dfd3dc6f6ddcb469551ce90f7346d8eef7207b83d100addc550811c8564",
+    "src/bpfe/forecast/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/bpfe/forecast/backtest.py": "b32ad361ed6e26e640d4ca22d9bd8d84206db4a2c3ed821ac37969008588dd3e",
+    "src/bpfe/forecast/calendar.py": "63e9045e278c1607e0678436201d687d6f24259a63aa65c00d10d1953012ebb6",
+    "src/bpfe/forecast/features.py": "1fd1fe587b525c05c77c6c96b094ebb622e3605e4c4babee034de8c07b6a1f8c",
+    "src/bpfe/forecast/models.py": "01532f52fd4be7f1cf18deda0a890f3cd5e7711d1ae3b8744ef0d953973a8741",
+    "src/bpfe/trading/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/bpfe/trading/battery.py": "e2853c7d75219eb8977dfd8cedf669fa623a9034ea0a8438e2298a81397b4665",
+    "src/bpfe/trading/evaluate.py": "6023974efc8dd6c198b9c600be304dfc7c5d8681ddf1ed5953e017c04057c5f9",
+    "src/bpfe/lab/study.py": "56c3708ac3e7ab39c04ff6ff72e2036793794740cb8359665977ffb5001f4c1f",
+    "src/bpfe/lab/metrics.py": "2e283dc2a08313139abcef99481fc766100671bb42c32f802032c6fa33f40219",
+    "src/bpfe/lab/faults.py": "8ec9d431431c373facc0983c6bbbaff016c15b2fdc6943b16ec1d9db6f50ea32"
+  }
+}
