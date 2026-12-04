@@ -1,0 +1,6 @@
+.h { font-size: var(--fs-l); font-weight: 650; margin: var(--s6) 0 var(--s3); }
+.h:first-child { margin-top: 0; }
+.lead { max-width: var(--measure); color: var(--ink-2); margin: 0 0 var(--s4); }
+.pass { color: var(--good); font-weight: 600; }
+.fail { color: var(--bad); font-weight: 700; }
+.contract { margin-bottom: var(--s4); }

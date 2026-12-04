@@ -1,0 +1,8 @@
+# PROVISIONAL: replaced with the pre-registered contract after the dev run on SMARD data, before the held-out run.
+checks:
+  - id: engine-beats-naive
+    owner: forecasting
+    claim: the engine earns more than trading on the naive forecast (95% interval above zero)
+    metric: engine.vs_naive_median.lo
+    op: gt
+    value: 0

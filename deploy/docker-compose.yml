@@ -1,0 +1,28 @@
+# Local desk: Postgres sink, Grafana on http://localhost:3000, and the daily job as a one-off container.
+#   POSTGRES_PASSWORD=change-me docker compose -f deploy/docker-compose.yml up -d postgres grafana
+#   POSTGRES_PASSWORD=change-me docker compose -f deploy/docker-compose.yml run --rm job daily --date 2026-11-20 --until 2026-11-30
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: bpfe
+      POSTGRES_DB: bpfe
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    ports: ["5432:5432"]
+  grafana:
+    image: grafana/grafana:11.3.0
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
+    ports: ["3000:3000"]
+    depends_on: [postgres]
+  job:
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    environment:
+      BPFE_DATA: /data
+    volumes: ["../data:/data"]
+    entrypoint: ["bpfe"]
+    command: ["daily", "--date", "2026-11-30", "--store", "/data/store", "--sink", "postgresql://bpfe:${POSTGRES_PASSWORD}@postgres:5432/bpfe"]
+    depends_on: [postgres]

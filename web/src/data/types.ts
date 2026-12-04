@@ -1,0 +1,58 @@
+export type Interval = { mean: number | null; lo: number | null; hi: number | null };
+export type Plan = { per_mw_year: number; capture: number | null; cycles_per_day: number };
+export type Design = {
+  id: string;
+  label: string;
+  ablation: boolean;
+  mae: number;
+  rmse: number;
+  rmae: number;
+  pinball: number | null;
+  coverage: number | null;
+  dm_p: number | null;
+  median: Plan;
+  hedged: Plan;
+};
+export type Step = {
+  t: string;
+  price: number;
+  "q0.1": number;
+  "q0.25": number;
+  "q0.5": number;
+  "q0.75": number;
+  "q0.9": number;
+  charge: number;
+  discharge: number;
+  soc: number;
+};
+export type Day = { date: string; why: string; net: number; perfect: number; capture: number | null; steps: Step[] };
+export type Policy = { id: string; lost_on_fault_days: number; lost_on_false_alarms: number; lost_total: number; saved_vs_alert_only: number };
+export type FaultKind = { id: string; days: number; caught: number } & Record<string, number | string>;
+export type Check = { id: string; owner: string; claim: string; value: number | null; against: number | null; passed: boolean };
+export type AuditCheck = { check: string; series: string; count: number; detail: string; examples: string[] };
+export type Report = {
+  generated_from: string;
+  generated_at: string;
+  period: { dev: { from: string; to: string; days: number }; heldout: { from: string; to: string; days: number } };
+  engine: {
+    design: string;
+    label: string;
+    strategy: string;
+    gate_policy: string | null;
+    per_mw_year: number;
+    capture: number | null;
+    vs_naive: Interval;
+    vs_lear: Interval;
+    dev_per_mw_year: number;
+  };
+  perfect: { per_mw_year: number };
+  designs: Design[];
+  rank: { by_mae: string[]; by_revenue: string[]; spearman: number };
+  monthly: { month: string; mae: Record<string, number | null>; engine: number | null; perfect: number | null }[];
+  psi: { month: string; psi: number }[];
+  faults: { fault_days: number; clean_days: number; detected_share: number; false_alarm_share: number; policies: Policy[]; by_kind: FaultKind[] };
+  gate_real: { days: number; flagged_days: number; findings: { date: string; feed: string; check: string; detail: string; action: string }[] };
+  contract: Check[];
+  audit: { source: string; from: string; to: string; steps: number; complete_days: number; checks: AuditCheck[] } | null;
+  days: Day[];
+};

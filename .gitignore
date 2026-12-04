@@ -1,0 +1,12 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+data/*
+!data/curated/
+data/curated/*
+!data/curated/grid.parquet
+web/node_modules/
+web/dist/
+*.sqlite
+.env

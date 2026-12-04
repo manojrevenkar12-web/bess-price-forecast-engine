@@ -1,0 +1,69 @@
+# Every setting that decides behaviour lives here. Changing this file after the held-out run fails CI.
+
+market:
+  zone: DE-LU
+  timezone: Europe/Berlin
+  grid_minutes: 15              # model grid; hourly products before the 1 Oct 2025 SDAC switch are repeated per quarter
+  issue_time_local: "10:00"     # forecasts for day D are made at 10:00 on D-1, before the 12:00 auction gate closure
+  price_floor: -500             # harmonised SDAC limits, EUR/MWh
+  price_cap: 4000
+
+data:
+  source: smard                 # smard | simulated
+  raw_dir: data/raw/smard       # where the SMARD CSV exports go (not committed)
+  curated: data/curated/grid.parquet
+  first_day: "2023-01-01"
+
+split:
+  first_forecast_day: "2024-01-01"   # needs one year of history behind it
+  heldout_from: "2026-03-01"         # fixed before any held-out number was seen; the last ~9 months
+  last_day: null                     # null = last complete day in the data
+
+models:
+  calibration_days: 364
+  quantiles: [0.1, 0.25, 0.5, 0.75, 0.9]
+  conformal_window_days: 28
+  lear:
+    recalibrate_every_days: 7
+    lag_days: [1, 2, 3, 7]
+  gbm:
+    recalibrate_every_days: 14
+    n_estimators: 250
+    learning_rate: 0.05
+    num_leaves: 31
+    min_child_samples: 40
+    seed: 7
+  static_gbm:
+    trained_until: "2023-12-31"      # trained once on 2023 and never again: the drift ablation
+
+battery:
+  power_mw: 1.0
+  energy_mwh: 2.0
+  charge_efficiency: 0.95
+  discharge_efficiency: 0.95
+  soc_min: 0.05                 # share of energy capacity
+  soc_max: 0.95
+  soc_start: 0.5                # each day starts and ends at this state of charge
+  max_cycles_per_day: 1.5
+  degradation_eur_per_mwh: 8.0  # throughput cost charged on discharged energy
+
+hedge:
+  buy_quantile: 0.75            # hedged plan values a purchase at a high quantile
+  sell_quantile: 0.25           # and a sale at a low one: it trades only spreads that survive uncertainty
+
+quality:
+  stale_share: 0.9              # a feed is stale if this share of steps equals the previous day's
+  magnitude_factor: 10.0        # daily mean below 1/10 of the 90-day 5% quantile or above 10x the 95% quantile
+  zero_block_steps: 8           # zeros for 2 hours where history says otherwise
+  solar_centroid_shift_minutes: 35  # the solar-weighted mean time (UTC) moved this far from its 30-day median
+  min_history_days: 30
+
+faults:
+  share_of_days: 0.15
+  seed: 11
+  kinds: [stale_fundamentals, unit_error_wind, zero_block_solar, stale_prices, shifted_fundamentals]
+
+stats:
+  bootstrap: 2000
+  block_days: 7
+  seed: 3

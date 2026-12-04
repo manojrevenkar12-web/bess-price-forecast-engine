@@ -1,0 +1,297 @@
+{
+  "uid": "bpfe-desk",
+  "title": "Battery price forecast desk",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "timezone": "Europe/Berlin",
+  "time": {
+    "from": "now-30d",
+    "to": "now+1d"
+  },
+  "refresh": "5m",
+  "tags": [
+    "bess",
+    "forecast"
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Day-ahead forecast band and cleared price (EUR/MWh)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bpfe-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "bpfe-pg"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT f.ts AS \"time\", f.q10 AS \"q10\", f.q50 AS \"forecast\", f.q90 AS \"q90\", p.price AS \"cleared\"\nFROM forecasts f LEFT JOIN prices p ON p.ts = f.ts\nWHERE $__timeFilter(f.ts) AND f.model NOT LIKE '%:raw'\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Capture vs perfect foresight",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bpfe-pg"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "bpfe-pg"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT sum(net_eur) / NULLIF(sum(perfect_eur), 0) AS capture FROM settlements WHERE $__timeFilter(delivery_date)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Net revenue, last 30 settled days (EUR per MW)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bpfe-pg"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "bpfe-pg"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT sum(net_eur) AS net FROM settlements WHERE delivery_date >= (SELECT max(delivery_date) FROM settlements) - 29"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Battery schedule: net power (MW) and state of charge (MWh)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bpfe-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "bpfe-pg"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT ts AS \"time\", discharge_mw - charge_mw AS \"net MW\", soc_mwh AS \"SoC MWh\" FROM schedules WHERE $__timeFilter(ts) ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Daily net revenue vs perfect foresight (EUR per MW)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bpfe-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "bpfe-pg"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT delivery_date AS \"time\", net_eur AS \"engine\", perfect_eur AS \"perfect foresight\" FROM settlements WHERE $__timeFilter(delivery_date) ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Drift: rolling 28-day MAE / reference, residual-load PSI",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bpfe-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "bpfe-pg"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT run_date AS \"time\", ratio AS \"MAE ratio\", psi_residual_load AS \"PSI residual load\" FROM drift WHERE $__timeFilter(run_date) ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "Quality gate events",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bpfe-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "bpfe-pg"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT delivery_date, feed, check_name, detail, action FROM gate_events WHERE $__timeFilter(delivery_date) ORDER BY delivery_date DESC"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Runs",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bpfe-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "bpfe-pg"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT delivery_date, model, strategy, status, used_fallback, stood_aside, seconds FROM runs WHERE $__timeFilter(delivery_date) ORDER BY delivery_date DESC"
+        }
+      ]
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  }
+}

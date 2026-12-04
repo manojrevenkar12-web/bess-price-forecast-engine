@@ -1,0 +1,16 @@
+.h { font-size: var(--fs-l); font-weight: 650; margin: 0 0 var(--s2); }
+.h3 { font-size: var(--fs-m); font-weight: 650; margin: var(--s6) 0 var(--s2); }
+.lead { max-width: var(--measure); color: var(--ink-2); margin: 0 0 var(--s5); }
+.bars { list-style: none; padding: 0; margin: 0 0 var(--s2); display: grid; gap: var(--s3); }
+.bars li { display: grid; grid-template-columns: minmax(220px, 2.4fr) 3fr minmax(90px, 0.8fr); gap: var(--s3); align-items: center; font-size: var(--fs-s); }
+.name { color: var(--ink-2); }
+.name em { font-style: normal; font-weight: 700; color: var(--price); margin-left: var(--s1); }
+.chosen .name { color: var(--ink); font-weight: 600; }
+.track { position: relative; height: 12px; }
+.axis { position: absolute; left: 50%; top: -5px; bottom: -5px; width: 1px; background: var(--rule-strong); }
+.gain, .loss { position: absolute; top: 0; bottom: 0; }
+.gain { background: var(--good); border-radius: 0 4px 4px 0; }
+.loss { background: var(--bad); border-radius: 4px 0 0 4px; }
+.value { text-align: right; font-weight: 600; }
+.note { font-size: var(--fs-s); color: var(--ink-3); margin: 0 0 var(--s4); max-width: var(--measure); }
+@media (max-width: 640px) { .bars li { grid-template-columns: 1fr; gap: var(--s1); } .value { text-align: left; } }

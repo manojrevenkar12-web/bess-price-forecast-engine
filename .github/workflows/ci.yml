@@ -1,0 +1,35 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: install
+        run: pip install -e ".[dev]"
+      - name: lint
+        run: ruff check .
+      - name: tests
+        run: pytest -q
+      - name: the README is generated, not edited
+        run: bpfe report && git diff --exit-code README.md
+      - name: the eval contract holds and nothing that decides behaviour changed after the held-out run
+        run: bpfe check
+      - name: the daily job runs end to end on the committed data
+        if: hashFiles('reports/heldout.json') != '' && hashFiles('data/curated/grid.parquet') != ''
+        run: |
+          bpfe stage --store /tmp/store
+          bpfe daily --date "$(python -c "import json;print(json.load(open('reports/heldout.json'))['to'])")" --store /tmp/store --sink /tmp/desk.sqlite
+  console:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

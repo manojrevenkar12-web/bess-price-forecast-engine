@@ -1,0 +1,12 @@
+.box { padding: var(--s6) 0; border-top: 1px solid var(--rule-strong); max-width: var(--measure); }
+.title { margin: 0 0 var(--s2); font-weight: 650; }
+.text { margin: 0; color: var(--ink-2); font-size: var(--fs-s); }
+.retry { margin-top: var(--s4); font-size: var(--fs-s); font-weight: 600; padding: var(--s2) var(--s4); border: 1px solid var(--ink); border-radius: var(--radius); background: transparent; cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out); }
+.retry:hover { background: var(--ink); color: var(--paper); }
+.skeleton { display: grid; gap: var(--s3); margin-bottom: var(--s4); }
+.skeleton span { display: block; height: 14px; border-radius: var(--radius); background: var(--rule); animation: pulse 1.2s ease-in-out infinite; }
+.skeleton span:first-child { height: 180px; }
+.skeleton span:nth-child(2) { width: 70%; }
+.skeleton span:nth-child(3) { width: 45%; }
+@keyframes pulse { 50% { opacity: 0.45; } }

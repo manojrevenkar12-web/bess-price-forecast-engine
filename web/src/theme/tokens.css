@@ -1,0 +1,69 @@
+/* Theme tokens. Every colour, size, space and duration in the console comes from here. */
+:root {
+  --paper: #eef1f3;
+  --surface: #f8f9fa;
+  --ink: #141b24;
+  --ink-2: #48525e;
+  --ink-3: #6c7681;
+  --rule: #d3d9df;
+  --rule-strong: #aeb7c0;
+
+  --price: #23408e;           /* the cleared price */
+  --band-outer: #d2dcf0;      /* 10-90% forecast band */
+  --band-inner: #a9bbe3;      /* 25-75% */
+  --forecast: #4a63a8;        /* the median forecast */
+  --charge: #12806f;          /* buying energy */
+  --discharge: #b4541f;       /* selling energy */
+  --soc: #6c7681;
+  --negative: #ece6f3;        /* shading under zero */
+  --good: #12806f;
+  --bad: #a4302a;
+
+  --font: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --wide: 112;
+  --narrow: 82;
+  --fs-xs: 0.75rem;
+  --fs-s: 0.875rem;
+  --fs-m: 1rem;
+  --fs-l: 1.25rem;
+  --fs-xl: 1.75rem;
+  --fs-xxl: clamp(2rem, 4.2vw, 3.1rem);
+  --lh: 1.5;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 72px;
+  --measure: 68ch;
+  --page: 1120px;
+  --radius: 3px;
+
+  --dur-instant: 100ms;
+  --dur-quick: 160ms;
+  --dur-standard: 260ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs-m);
+  line-height: var(--lh);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+button, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--price); outline-offset: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: var(--fs-s); }
+th { text-align: left; font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--rule-strong); padding: var(--s2) var(--s3) var(--s2) 0; }
+td { border-bottom: 1px solid var(--rule); padding: var(--s2) var(--s3) var(--s2) 0; vertical-align: top; }
+td.n, th.n { text-align: right; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}

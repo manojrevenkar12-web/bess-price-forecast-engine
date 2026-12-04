@@ -1,0 +1,13 @@
+apiVersion: 1
+datasources:
+  - name: bpfe
+    uid: bpfe-pg
+    type: grafana-postgresql-datasource
+    url: postgres:5432
+    user: bpfe
+    secureJsonData:
+      password: ${POSTGRES_PASSWORD}
+    jsonData:
+      database: bpfe
+      sslmode: disable
+      postgresVersion: 1600

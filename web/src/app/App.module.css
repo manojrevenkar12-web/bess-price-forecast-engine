@@ -1,0 +1,8 @@
+.page { max-width: var(--page); margin: 0 auto; padding: var(--s7) var(--s5) var(--s8); }
+.header { margin-bottom: var(--s5); }
+.name { margin: 0 0 var(--s2); font-size: var(--fs-s); color: var(--ink-3); font-weight: 600; }
+.title { margin: 0; font-size: var(--fs-xxl); line-height: 1.05; font-weight: 800; letter-spacing: -0.01em; font-variation-settings: "wdth" var(--wide); max-width: 22ch; }
+.lead { max-width: var(--measure); font-size: var(--fs-m); color: var(--ink-2); margin: 0; }
+.lead b { color: var(--ink); font-weight: 700; }
+.footer { margin-top: var(--s8); padding-top: var(--s4); border-top: 1px solid var(--rule); font-size: var(--fs-xs); color: var(--ink-3); }
+@media (max-width: 640px) { .page { padding: var(--s5) var(--s4) var(--s7); } }

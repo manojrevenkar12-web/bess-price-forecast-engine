@@ -1,0 +1,41 @@
+.wrap { margin-top: var(--s6); }
+.picker { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+.pick { display: grid; text-align: left; gap: 2px; padding: var(--s2) var(--s3); border: 1px solid var(--rule-strong); border-radius: var(--radius); background: transparent; cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out); }
+.pick:hover { border-color: var(--ink); }
+.pick[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.why { font-size: var(--fs-s); font-weight: 600; }
+.date { font-size: var(--fs-xs); opacity: 0.75; }
+.title { font-size: var(--fs-l); font-weight: 500; margin: 0 0 var(--s2); font-variation-settings: "wdth" 100; }
+.title strong { font-weight: 750; }
+.capture { color: var(--ink-2); }
+.readout { min-height: 1.6em; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font-size: var(--fs-s); color: var(--ink-2); margin-bottom: var(--s2); }
+.readout b { color: var(--ink); font-weight: 650; }
+.hint { color: var(--ink-3); }
+.buy { color: var(--charge); font-weight: 600; }
+.sell { color: var(--discharge); font-weight: 600; }
+.chart { width: 100%; height: auto; display: block; touch-action: pan-y; }
+.grid { stroke: var(--rule); stroke-width: 1; }
+.zero { stroke: var(--rule-strong); stroke-width: 1; }
+.negative { fill: var(--negative); }
+.tick { font-size: 12px; fill: var(--ink-3); font-variation-settings: "wdth" var(--narrow); }
+.axis { font-size: 12px; fill: var(--ink-2); }
+.bandOuter { fill: var(--band-outer); }
+.bandInner { fill: var(--band-inner); }
+.forecast { fill: none; stroke: var(--forecast); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.price { fill: none; stroke: var(--price); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 640ms var(--ease-out) 120ms forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .price { stroke-dashoffset: 0; animation: none; } }
+.sellBar { fill: var(--discharge); }
+.buyBar { fill: var(--charge); }
+.soc { fill: none; stroke: var(--soc); stroke-width: 1.5; }
+.cursor { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; pointer-events: none; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); font-size: var(--fs-s); color: var(--ink-2); margin-top: var(--s3); }
+.legend i { display: inline-block; width: 18px; height: 10px; margin-right: var(--s1); vertical-align: -1px; border-radius: 2px; }
+.kPrice { background: var(--price); height: 3px !important; vertical-align: 3px !important; }
+.kForecast { border-top: 2px dashed var(--forecast); height: 0 !important; vertical-align: 3px !important; border-radius: 0 !important; }
+.kBand { background: linear-gradient(90deg, var(--band-outer) 50%, var(--band-inner) 50%); }
+.kSell { background: var(--discharge); }
+.kBuy { background: var(--charge); }
+.tableToggle { margin-left: auto; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; color: var(--ink); font-size: var(--fs-s); }
+.tableWrap { max-height: 360px; overflow: auto; margin-top: var(--s3); border-top: 1px solid var(--rule-strong); }
